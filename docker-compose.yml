@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    container_name: aviation-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: aviationdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Vader10156$
+    ports:
+      - "1508:5432"
+    volumes:
+      - aviation_pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./aviation-api
+    container_name: aviation-api
+    restart: always
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/aviationdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Vader10156$
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8080:8080"
+
+  ui:
+    build: ./aviation-ui
+    container_name: aviation-ui
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  aviation_pgdata:
